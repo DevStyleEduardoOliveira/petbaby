@@ -1,0 +1,840 @@
+﻿PETBABY - AUDITORIA PARA FASE 02
+Data: 04/12/2026 10:14:29
+========================================
+
+######## ARQUIVO: package.json ########
+{
+    "name": "petbaby",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+        "dev": "next dev",
+        "build": "next build",
+        "start": "next start",
+        "lint": "eslint"
+    },
+    "dependencies": {
+        "lucide-react": "^1.87.0",
+        "next": "16.5.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1"
+    },
+    "devDependencies": {
+        "@tailwindcss/turbopack": "4.3.3",
+        "@types/node": "^20",
+        "@types/react": "^19",
+        "@types/react-dom": "^19",
+        "eslint": "^10",
+        "eslint-config-next": "16.5.0",
+        "tailwindcss": "4.3.3",
+        "typescript": "^5"
+    }
+}
+
+
+######## ARQUIVO: next.config.ts ########
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+  cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;
+
+
+######## ARQUIVO: tsconfig.json ########
+{
+    "compilerOptions":  {
+                            "target":  "ES2017",
+                            "lib":  [
+                                        "dom",
+                                        "dom.iterable",
+                                        "esnext"
+                                    ],
+                            "allowJs":  true,
+                            "skipLibCheck":  true,
+                            "strict":  true,
+                            "noEmit":  true,
+                            "esModuleInterop":  true,
+                            "module":  "esnext",
+                            "moduleResolution":  "bundler",
+                            "resolveJsonModule":  true,
+                            "isolatedModules":  true,
+                            "jsx":  "react-jsx",
+                            "incremental":  true,
+                            "plugins":  [
+                                            {
+                                                "name":  "next"
+                                            }
+                                        ],
+                            "paths":  {
+                                          "@/*":  [
+                                                      "./src/*"
+                                                  ]
+                                      }
+                        },
+    "include":  [
+                    "next-env.d.ts",
+                    "**/*.ts",
+                    "**/*.tsx",
+                    ".next/types/**/*.ts",
+                    ".next/dev/types/**/*.ts",
+                    "**/*.mts"
+                ],
+    "exclude":  [
+                    "node_modules",
+                    "backups",
+                    ".next"
+                ]
+}
+
+######## ARQUIVO: src/app/layout.tsx ########
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: {
+    default: "PETBABY | Banho e Tosa em Viamão",
+    template: "%s | PETBABY",
+  },
+  description:
+    "Cuidado, carinho e bem-estar para seu pet. Conheça os serviços de banho e tosa da PETBABY em Viamão. Consulte atendimento com busca e entrega em domicílio.",
+  applicationName: "PETBABY",
+  keywords: [
+    "banho e tosa em Viamão",
+    "pet shop Viamão",
+    "banho para cachorro",
+    "tosa para cachorro",
+    "PETBABY",
+  ],
+  openGraph: {
+    title: "PETBABY | Carinho em cada cuidado",
+    description:
+      "Banho, tosa e cuidado especial para seu melhor amigo em Viamão.",
+    locale: "pt_BR",
+    type: "website",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#173d32",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="pt-BR">
+      <body>{children}</body>
+    </html>
+  );
+}
+
+
+######## ARQUIVO: src/app/page.tsx ########
+import {
+  ArrowDown,
+  ArrowRight,
+  Bath,
+  Check,
+  ChevronDown,
+  Clock3,
+  Heart,
+  Home,
+  MapPin,
+  PawPrint,
+  Scissors,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Truck,
+} from "lucide-react";
+import ContactForm from "@/components/sections/contact-form";
+
+const WHATSAPP = "https://wa.me/5551997535789";
+
+const services = [
+  {
+    icon: Bath,
+    number: "01",
+    title: "Banho",
+    description:
+      "Um momento de cuidado e higiene para deixar seu companheiro limpinho e confortÃ¡vel.",
+  },
+  {
+    icon: Scissors,
+    number: "02",
+    title: "Tosa",
+    description:
+      "Cuidado com a pelagem, respeitando as caracterÃ­sticas e necessidades de cada pet.",
+  },
+  {
+    icon: Sparkles,
+    number: "03",
+    title: "Higiene e cuidados",
+    description:
+      "AtenÃ§Ã£o aos detalhes que fazem parte da rotina de bem-estar do seu melhor amigo.",
+  },
+];
+
+const steps = [
+  ["01", "VocÃª entra em contato", "Conte o que seu pet precisa pelo formulÃ¡rio ou WhatsApp."],
+  ["02", "Combinamos os detalhes", "Alinhamos o serviÃ§o, a disponibilidade e a logÃ­stica."],
+  ["03", "Cuidado com seu pet", "O atendimento Ã© combinado com vocÃª, com atenÃ§Ã£o ao seu companheiro."],
+];
+
+const faqs = [
+  {
+    q: "A PETBABY atende em ViamÃ£o?",
+    a: "Sim. ViamÃ£o, no Rio Grande do Sul, Ã© nossa regiÃ£o principal de atendimento. Entre em contato para confirmar a disponibilidade para seu endereÃ§o.",
+  },
+  {
+    q: "VocÃªs buscam e entregam o pet em casa?",
+    a: "VocÃª pode consultar a disponibilidade do serviÃ§o de busca e entrega em domicÃ­lio pelo WhatsApp. A logÃ­stica Ã© confirmada conforme o endereÃ§o e a agenda.",
+  },
+  {
+    q: "Como faÃ§o para solicitar um horÃ¡rio?",
+    a: "Preencha o formulÃ¡rio desta pÃ¡gina. Ele abrirÃ¡ uma conversa no WhatsApp com os dados da sua solicitaÃ§Ã£o para que possamos combinar os detalhes.",
+  },
+  {
+    q: "Quais serviÃ§os estÃ£o disponÃ­veis?",
+    a: "VocÃª pode consultar opÃ§Ãµes de banho, tosa e cuidados de higiene. A disponibilidade e a indicaÃ§Ã£o do serviÃ§o sÃ£o confirmadas durante o atendimento.",
+  },
+];
+
+export default function HomePage() {
+  return (
+    <main>
+      <div className="announcement">
+        <PawPrint size={15} />
+        <span>Carinho e cuidado em cada detalhe</span>
+        <span className="announcement-location">ViamÃ£o Â· RS</span>
+      </div>
+
+      <header className="site-header">
+        <a className="brand" href="#inicio" aria-label="PETBABY - inÃ­cio">
+          <span className="brand-mark"><PawPrint size={25} /></span>
+          <span className="brand-name">PET<span>BABY</span><small>CARINHO EM CADA CUIDADO</small></span>
+        </a>
+
+        <nav className="main-nav" aria-label="NavegaÃ§Ã£o principal">
+          <a href="#servicos">ServiÃ§os</a>
+          <a href="#domicilio">Busca e entrega</a>
+          <a href="#sobre">Nossa essÃªncia</a>
+          <a href="#duvidas">DÃºvidas</a>
+        </nav>
+
+        <a className="header-cta" href={WHATSAPP} target="_blank" rel="noreferrer">
+          Fale conosco <ArrowRight size={16} />
+        </a>
+      </header>
+
+      <section className="hero" id="inicio">
+        <div className="hero-image" />
+        <video
+          className="hero-video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=2000&q=85"
+          aria-label="VÃ­deo de apresentaÃ§Ã£o da PETBABY"
+        >
+          <source src="/videos/petbaby-hero.mp4" type="video/mp4" />
+        </video>
+        <div className="hero-shade" />
+
+        <div className="hero-content">
+          <div className="hero-kicker"><span /> BANHO, TOSA E MUITO CARINHO</div>
+          <h1>Seu pet merece<br />um cuidado <em>especial.</em></h1>
+          <p>
+            Mais do que higiene, um momento de cuidado, conforto e carinho
+            para quem faz parte da sua famÃ­lia.
+          </p>
+          <div className="hero-actions">
+            <a className="button button-light" href="#contato">
+              Agendar atendimento <ArrowRight size={18} />
+            </a>
+            <a className="hero-secondary" href="#servicos">
+              ConheÃ§a nossos serviÃ§os <ArrowDown size={17} />
+            </a>
+          </div>
+          <div className="hero-location"><MapPin size={16} /> Atendimento em ViamÃ£o e regiÃ£o. Consulte disponibilidade.</div>
+        </div>
+
+        <div className="hero-stamp">
+          <PawPrint size={23} />
+          <span>AMOR QUE SE<br />TRANSFORMA EM CUIDADO</span>
+        </div>
+      </section>
+
+      <section className="intro-strip">
+        <div><Heart size={21} /><span>Cuidado com carinho</span></div>
+        <div><ShieldCheck size={21} /><span>AtenÃ§Ã£o ao bem-estar</span></div>
+        <div><Home size={21} /><span>Comodidade para vocÃª</span></div>
+      </section>
+
+      <section className="section services-section" id="servicos">
+        <div className="section-heading">
+          <span className="eyebrow">CUIDADO DE VERDADE</span>
+          <h2>Um cuidado especial<br />para cada <em>patinha.</em></h2>
+          <p>Cada pet tem seu jeitinho. Por isso, queremos entender suas necessidades antes de indicar o melhor atendimento.</p>
+        </div>
+
+        <div className="services-grid">
+          {services.map((service) => {
+            const Icon = service.icon;
+            return (
+              <article className="service-card" key={service.number}>
+                <div className="service-top">
+                  <span className="service-number">{service.number}</span>
+                  <span className="service-icon"><Icon size={25} /></span>
+                </div>
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+                <a href="#contato">Consultar atendimento <ArrowRight size={15} /></a>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="pickup-section" id="domicilio">
+        <div className="pickup-photo">
+          <div className="pickup-photo-caption"><PawPrint size={18} /> PETBABY Â· VIAMÃƒO</div>
+        </div>
+        <div className="pickup-content">
+          <span className="eyebrow eyebrow-light">MAIS COMODIDADE PARA VOCÃŠ</span>
+          <h2>O cuidado chega<br />atÃ© a sua <em>porta.</em></h2>
+          <p>
+            Sua rotina Ã© corrida? Consulte nosso serviÃ§o de busca e entrega
+            em domicÃ­lio. Combinamos os detalhes de acordo com seu endereÃ§o
+            e a disponibilidade de atendimento.
+          </p>
+          <ul className="pickup-list">
+            <li><Check size={17} /> Consulte a disponibilidade para sua regiÃ£o</li>
+            <li><Check size={17} /> Combine endereÃ§o e melhor horÃ¡rio</li>
+            <li><Check size={17} /> Mais praticidade para a rotina da famÃ­lia</li>
+          </ul>
+          <a className="button button-light" href={`${WHATSAPP}?text=${encodeURIComponent("OlÃ¡! Gostaria de consultar a disponibilidade de busca e entrega em domicÃ­lio para meu pet.")}`} target="_blank" rel="noreferrer">
+            Consultar busca e entrega <ArrowRight size={17} />
+          </a>
+        </div>
+      </section>
+
+      <section className="section experience-section" id="sobre">
+        <div className="experience-copy">
+          <span className="eyebrow">A ESSÃŠNCIA PETBABY</span>
+          <h2>Porque ele nÃ£o Ã©<br />apenas um pet.<br /><em>Ã‰ famÃ­lia.</em></h2>
+          <p>
+            Acreditamos que os cuidados com os animais devem ser conduzidos
+            com atenÃ§Ã£o, respeito e carinho. Nosso objetivo Ã© tornar cada
+            atendimento uma experiÃªncia tranquila para vocÃª e seu companheiro.
+          </p>
+          <a className="text-link" href="#contato">Vamos conversar <ArrowRight size={17} /></a>
+        </div>
+        <div className="experience-image">
+          <div className="experience-note">
+            <Heart size={21} />
+            <strong>Carinho em cada cuidado</strong>
+            <span>O bem-estar do seu pet importa.</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="process-section">
+        <div className="section-heading section-heading-light">
+          <span className="eyebrow eyebrow-light">SIMPLES E TRANQUILO</span>
+          <h2>Como funciona o <em>atendimento?</em></h2>
+          <p>Um processo simples para vocÃª solicitar o cuidado que seu pet merece.</p>
+        </div>
+        <div className="steps-grid">
+          {steps.map(([number, title, description]) => (
+            <article className="step-card" key={number}>
+              <span className="step-number">{number}</span>
+              <div className="step-line" />
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="gallery-section">
+        <div className="gallery-heading">
+          <div>
+            <span className="eyebrow">UM UNIVERSO DE FOFURA</span>
+            <h2>Amor em forma<br /><em>de patinhas.</em></h2>
+          </div>
+          <p>Um espaÃ§o dedicado aos nossos melhores amigos. Em breve, esta galeria poderÃ¡ receber fotos dos atendimentos e dos pets da PETBABY.</p>
+        </div>
+        <div className="gallery-grid">
+          <div className="gallery-item gallery-one" role="img" aria-label="Cachorro deitado na grama" />
+          <div className="gallery-item gallery-two" role="img" aria-label="Cachorro de pelagem clara" />
+          <div className="gallery-item gallery-three" role="img" aria-label="Cachorro recebendo carinho" />
+        </div>
+      </section>
+
+      <section className="faq-section" id="duvidas">
+        <div className="faq-intro">
+          <span className="eyebrow">FICOU COM DÃšVIDAS?</span>
+          <h2>Vamos esclarecer<br /><em>tudo para vocÃª.</em></h2>
+          <p>Se sua dÃºvida nÃ£o estiver aqui, fale diretamente com a gente.</p>
+          <a className="text-link" href={WHATSAPP} target="_blank" rel="noreferrer">Chamar no WhatsApp <ArrowRight size={17} /></a>
+        </div>
+        <div className="faq-list">
+          {faqs.map((faq) => (
+            <details className="faq-item" key={faq.q}>
+              <summary>{faq.q}<ChevronDown size={19} /></summary>
+              <p>{faq.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="contact-section" id="contato">
+        <div className="contact-intro">
+          <span className="eyebrow eyebrow-light">SEU PET MERECE ESSE CARINHO</span>
+          <h2>Vamos cuidar<br />do seu <em>melhor amigo?</em></h2>
+          <p>Envie sua solicitaÃ§Ã£o. Vamos conversar sobre o melhor atendimento para seu pet.</p>
+          <div className="contact-detail"><MapPin size={19} /><span><strong>ViamÃ£o â€” RS</strong><small>Consulte a disponibilidade para seu endereÃ§o.</small></span></div>
+          <div className="contact-detail"><Clock3 size={19} /><span><strong>Atendimento sob consulta</strong><small>Consulte horÃ¡rios e disponibilidade pelo WhatsApp.</small></span></div>
+          <div className="contact-detail"><Truck size={19} /><span><strong>Busca e entrega</strong><small>Consulte a disponibilidade do serviÃ§o em domicÃ­lio.</small></span></div>
+          <a className="contact-phone" href={WHATSAPP} target="_blank" rel="noreferrer">
+            (51) 99753-5789 <ArrowRight size={17} />
+          </a>
+        </div>
+        <ContactForm />
+      </section>
+
+      <footer className="site-footer">
+        <a className="brand brand-footer" href="#inicio">
+          <span className="brand-mark"><PawPrint size={23} /></span>
+          <span className="brand-name">PET<span>BABY</span><small>CARINHO EM CADA CUIDADO</small></span>
+        </a>
+        <p>Cuidado, carinho e bem-estar para seu melhor amigo.</p>
+        <div className="footer-bottom">
+          <span>Â© {2026} PETBABY. Todos os direitos reservados.</span>
+          <a href={WHATSAPP} target="_blank" rel="noreferrer">WhatsApp <ArrowRight size={14} /></a>
+        </div>
+      </footer>
+
+      <a className="floating-whatsapp" href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="Fale com a PETBABY pelo WhatsApp">
+        <PawPrint size={22} />
+        <span>Fale com a gente</span>
+      </a>
+    </main>
+  );
+}
+
+
+######## ARQUIVO: src/app/globals.css ########
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
+@import "tailwindcss";
+
+:root {
+  --green: #173d32;
+  --green-dark: #102d25;
+  --green-soft: #285344;
+  --cream: #f7f4ec;
+  --cream-deep: #eee9dc;
+  --gold: #c9a96e;
+  --ink: #24352e;
+  --muted: #727b72;
+  --white: #fffefa;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+body { margin: 0; background: var(--cream); color: var(--ink); font-family: "DM Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; }
+::selection { background: var(--gold); color: var(--green-dark); }
+
+.announcement { min-height: 34px; padding: 7px 5.5%; display: flex; align-items: center; justify-content: center; gap: 9px; background: var(--green-dark); color: #f5eddd; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+.announcement svg { color: var(--gold); }
+.announcement-location { margin-left: 14px; color: #cdbb96; }
+
+.site-header { height: 86px; padding: 0 5.5%; display: flex; align-items: center; justify-content: space-between; gap: 25px; background: var(--white); position: relative; z-index: 5; }
+.brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; }
+.brand-mark { width: 43px; height: 43px; border: 1px solid #d9c9a9; border-radius: 50%; display: grid; place-items: center; color: var(--green); }
+.brand-name { display: flex; flex-direction: column; color: var(--green); font-size: 22px; font-weight: 700; letter-spacing: .09em; line-height: 1; }
+.brand-name > span { display: inline; color: var(--gold); }
+.brand-name small { margin-top: 5px; color: #8c8a7e; font-size: 7px; letter-spacing: .19em; font-weight: 600; }
+.main-nav { display: flex; align-items: center; gap: clamp(16px, 2.7vw, 39px); }
+.main-nav a { color: #536057; font-size: 12px; font-weight: 600; transition: color .2s; }
+.main-nav a:hover { color: var(--gold); }
+.header-cta { display: inline-flex; align-items: center; gap: 10px; padding: 13px 18px; border-radius: 3px; background: var(--green); color: white; font-size: 11px; font-weight: 700; }
+.header-cta:hover, .button-primary:hover { background: var(--green-soft); }
+
+.hero { min-height: 650px; height: min(740px, 78vw); position: relative; display: flex; align-items: center; overflow: hidden; background: #203e32; color: white; }
+.hero-image, .hero-video, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-image { background: url("https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=2000&q=85") center 43% / cover no-repeat; }
+.hero-video { object-fit: cover; opacity: .48; }
+.hero-shade { background: linear-gradient(90deg, rgba(12,34,27,.91) 0%, rgba(17,43,34,.72) 46%, rgba(17,43,34,.12) 100%), linear-gradient(0deg, rgba(10,30,24,.25), transparent 50%); }
+.hero-content { position: relative; z-index: 2; width: min(660px, 75%); margin-left: 10%; padding: 70px 0; }
+.hero-kicker, .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: #a98c58; font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.hero-kicker { color: #e3cfaa; }
+.hero-kicker span { width: 27px; height: 1px; background: var(--gold); }
+.hero h1, .section-heading h2, .pickup-content h2, .experience-copy h2, .gallery-heading h2, .faq-intro h2, .contact-intro h2 { margin: 24px 0 18px; font-family: "Playfair Display", Georgia, serif; font-size: clamp(48px, 6vw, 78px); font-weight: 500; line-height: 1.04; letter-spacing: -.04em; }
+.hero h1 em, .section-heading h2 em, .pickup-content h2 em, .experience-copy h2 em, .gallery-heading h2 em, .faq-intro h2 em, .contact-intro h2 em { color: var(--gold); font-weight: 500; }
+.hero-content > p { max-width: 450px; color: rgba(255,255,255,.8); font-size: 14px; line-height: 1.9; }
+.hero-actions { display: flex; align-items: center; gap: 27px; flex-wrap: wrap; margin-top: 32px; }
+.button { min-height: 49px; display: inline-flex; align-items: center; justify-content: center; gap: 15px; padding: 0 21px; border: 0; border-radius: 3px; font-size: 11px; font-weight: 700; transition: .2s; cursor: pointer; }
+.button-light { background: #f5efe2; color: var(--green); }
+.button-light:hover { background: white; transform: translateY(-2px); }
+.button-primary { background: var(--green); color: white; }
+.hero-secondary { display: inline-flex; align-items: center; gap: 9px; color: white; font-size: 11px; font-weight: 600; }
+.hero-location { display: flex; align-items: center; gap: 8px; margin-top: 48px; color: rgba(255,255,255,.67); font-size: 10px; }
+.hero-location svg { color: var(--gold); }
+.hero-stamp { position: absolute; right: 8%; bottom: 12%; z-index: 2; width: 125px; height: 125px; border: 1px solid rgba(226,203,160,.7); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; color: #ead9b9; text-align: center; }
+.hero-stamp span { font-size: 7px; line-height: 1.6; letter-spacing: .16em; }
+
+.intro-strip { min-height: 90px; padding: 20px 9%; display: flex; align-items: center; justify-content: space-around; gap: 20px; background: var(--white); }
+.intro-strip > div { display: flex; align-items: center; gap: 12px; color: var(--green); font-size: 12px; font-weight: 600; }
+.intro-strip svg { color: var(--gold); }
+
+.section { padding: 112px 9%; }
+.section-heading { max-width: 650px; margin: 0 auto 55px; text-align: center; }
+.section-heading h2, .gallery-heading h2, .faq-intro h2 { color: var(--green); font-size: clamp(39px, 4.5vw, 57px); }
+.section-heading > p, .gallery-heading > p, .faq-intro > p { max-width: 510px; margin: 0 auto; color: var(--muted); font-size: 13px; line-height: 1.9; }
+.services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1120px; margin: auto; }
+.service-card { min-height: 270px; padding: 30px; border: 1px solid #e5dfd1; background: rgba(255,255,255,.57); transition: transform .25s, box-shadow .25s; }
+.service-card:hover { transform: translateY(-5px); box-shadow: 0 18px 35px rgba(38,55,43,.08); }
+.service-top { display: flex; align-items: center; justify-content: space-between; }
+.service-number { color: #b8a986; font-family: "Playfair Display", serif; font-size: 18px; }
+.service-icon { width: 49px; height: 49px; display: grid; place-items: center; border-radius: 50%; background: #eae9dc; color: var(--green); }
+.service-card h3 { margin: 30px 0 10px; color: var(--green); font-family: "Playfair Display", serif; font-size: 25px; font-weight: 600; }
+.service-card p { min-height: 62px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+.service-card a, .text-link { display: inline-flex; align-items: center; gap: 9px; margin-top: 17px; color: var(--green); font-size: 11px; font-weight: 700; }
+
+.pickup-section { display: grid; grid-template-columns: 1fr 1fr; min-height: 580px; background: var(--green); }
+.pickup-photo { min-height: 480px; position: relative; background: url("https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=1100&q=85") center / cover no-repeat; }
+.pickup-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(14,37,29,.42), transparent 50%); }
+.pickup-photo-caption { position: absolute; bottom: 28px; left: 35px; z-index: 1; display: flex; align-items: center; gap: 10px; color: white; font-size: 10px; letter-spacing: .16em; }
+.pickup-content { align-self: center; padding: 75px clamp(35px, 7vw, 100px); color: white; }
+.eyebrow-light { color: #d1b781; }
+.pickup-content h2, .contact-intro h2 { font-size: clamp(42px, 4.8vw, 61px); }
+.pickup-content > p, .contact-intro > p { color: rgba(255,255,255,.72); font-size: 13px; line-height: 1.95; }
+.pickup-list { display: grid; gap: 15px; margin: 28px 0 33px; padding: 0; list-style: none; }
+.pickup-list li { display: flex; align-items: center; gap: 11px; color: #eee9dc; font-size: 11px; }
+.pickup-list svg { color: var(--gold); flex-shrink: 0; }
+
+.experience-section { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 8%; }
+.experience-copy h2 { color: var(--green); font-size: clamp(44px, 5vw, 65px); }
+.experience-copy > p { max-width: 440px; color: var(--muted); font-size: 13px; line-height: 2; }
+.experience-image { min-height: 490px; position: relative; background: url("https://images.unsplash.com/photo-1583337130417-3346a1be7d1a?auto=format&fit=crop&w=1100&q=85") center / cover no-repeat; }
+.experience-note { position: absolute; right: -24px; bottom: 28px; display: flex; flex-direction: column; gap: 8px; min-width: 220px; padding: 23px; background: var(--white); color: var(--green); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+.experience-note svg { color: var(--gold); }
+.experience-note strong { font-family: "Playfair Display", serif; font-size: 17px; }
+.experience-note span { color: var(--muted); font-size: 10px; }
+
+.process-section { padding: 100px 9%; background: var(--green-dark); color: white; }
+.section-heading-light h2 { color: white; }
+.section-heading-light > p { color: rgba(255,255,255,.65); }
+.steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 35px; max-width: 1050px; margin: auto; }
+.step-card { position: relative; }
+.step-number { color: var(--gold); font-family: "Playfair Display", serif; font-size: 29px; }
+.step-line { width: 100%; height: 1px; margin: 17px 0 25px; background: rgba(211,190,151,.35); }
+.step-card h3 { margin: 0 0 10px; font-family: "Playfair Display", serif; font-size: 21px; font-weight: 500; }
+.step-card p { max-width: 280px; color: rgba(255,255,255,.63); font-size: 12px; line-height: 1.8; }
+
+.gallery-section { padding: 105px 9%; }
+.gallery-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; max-width: 1120px; margin: 0 auto 40px; }
+.gallery-heading h2 { margin-bottom: 0; }
+.gallery-heading > p { max-width: 390px; margin: 0 0 8px; }
+.gallery-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 17px; max-width: 1120px; margin: auto; }
+.gallery-item { min-height: 310px; background-size: cover; background-position: center; }
+.gallery-one { background-image: url("https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=850&q=85"); }
+.gallery-two { background-image: url("https://images.unsplash.com/photo-1551717743-49959800b1f6?auto=format&fit=crop&w=850&q=85"); }
+.gallery-three { background-image: url("https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=850&q=85"); }
+
+.faq-section { display: grid; grid-template-columns: .8fr 1.2fr; gap: 10%; padding: 100px 10%; background: #eeece2; }
+.faq-intro h2 { font-size: clamp(38px, 4vw, 52px); }
+.faq-intro > p { margin: 0; }
+.faq-list { border-top: 1px solid #d7d3c7; }
+.faq-item { border-bottom: 1px solid #d7d3c7; }
+.faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 23px 0; color: var(--green); font-size: 13px; font-weight: 700; cursor: pointer; list-style: none; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary svg { flex-shrink: 0; color: var(--gold); transition: transform .2s; }
+.faq-item[open] summary svg { transform: rotate(180deg); }
+.faq-item > p { max-width: 600px; margin: -5px 30px 22px 0; color: var(--muted); font-size: 12px; line-height: 1.9; }
+
+.contact-section { display: grid; grid-template-columns: .85fr 1.15fr; gap: 7%; padding: 105px 9%; background: var(--green); }
+.contact-intro { align-self: center; color: white; }
+.contact-intro h2 { font-size: clamp(42px, 4.6vw, 59px); }
+.contact-detail { display: flex; align-items: flex-start; gap: 13px; margin-top: 25px; color: var(--gold); }
+.contact-detail > span { display: flex; flex-direction: column; gap: 5px; }
+.contact-detail strong { color: white; font-size: 12px; }
+.contact-detail small { color: rgba(255,255,255,.62); font-size: 10px; line-height: 1.6; }
+.contact-phone { display: inline-flex; align-items: center; gap: 13px; margin-top: 30px; color: #ead7b2; font-family: "Playfair Display", serif; font-size: 23px; }
+.contact-form { align-self: center; padding: clamp(25px, 4vw, 45px); background: var(--white); color: var(--green); }
+.form-heading .eyebrow { font-size: 9px; }
+.form-heading h3 { margin: 12px 0 8px; font-family: "Playfair Display", serif; font-size: 29px; font-weight: 600; }
+.form-heading > p { margin: 0 0 26px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px 14px; }
+.form-grid label { display: flex; flex-direction: column; gap: 8px; color: #4b5b50; font-size: 10px; font-weight: 700; }
+.form-grid input, .form-grid select, .form-grid textarea { width: 100%; min-width: 0; min-height: 43px; padding: 11px 12px; border: 1px solid #e4e0d6; border-radius: 2px; outline: none; background: #fcfbf7; color: var(--ink); font-size: 11px; }
+.form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201,169,110,.12); }
+.form-grid textarea { resize: vertical; }
+.form-full { grid-column: 1 / -1; }
+.form-submit { width: 100%; margin-top: 22px; }
+.form-privacy { display: block; margin-top: 12px; color: #8a9188; font-size: 9px; line-height: 1.6; text-align: center; }
+.form-status { display: flex; align-items: center; gap: 8px; margin: 15px 0 0; color: var(--green); font-size: 11px; line-height: 1.6; }
+
+.site-footer { padding: 45px 9% 20px; background: #10271f; color: white; }
+.brand-footer .brand-mark { border-color: rgba(211,190,151,.4); color: #e2d2b1; }
+.brand-footer .brand-name { color: white; }
+.brand-footer .brand-name small { color: #a9a99b; }
+.site-footer > p { margin: 18px 0 35px; color: rgba(255,255,255,.58); font-size: 11px; }
+.footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding-top: 19px; border-top: 1px solid rgba(255,255,255,.13); color: rgba(255,255,255,.48); font-size: 9px; }
+.footer-bottom a { display: flex; align-items: center; gap: 8px; color: #e0c99e; }
+.floating-whatsapp { position: fixed; right: 22px; bottom: 22px; z-index: 10; display: flex; align-items: center; gap: 9px; padding: 13px 17px; border: 1px solid rgba(255,255,255,.25); border-radius: 50px; background: #1e6247; color: white; box-shadow: 0 8px 25px rgba(0,0,0,.2); font-size: 11px; font-weight: 700; }
+.floating-whatsapp:hover { background: #174b36; }
+
+@media (max-width: 900px) {
+  .site-header { padding: 0 4%; }
+  .main-nav { gap: 15px; }
+  .main-nav a { font-size: 10px; }
+  .header-cta { padding: 12px; font-size: 10px; }
+  .hero-content { margin-left: 7%; }
+  .section, .gallery-section { padding: 85px 6%; }
+  .pickup-content { padding: 55px 7%; }
+  .experience-section { gap: 5%; }
+  .faq-section, .contact-section { padding-left: 6%; padding-right: 6%; gap: 5%; }
+}
+
+@media (max-width: 680px) {
+  html { scroll-padding-top: 15px; }
+  .announcement { font-size: 8px; letter-spacing: .08em; }
+  .announcement-location { margin-left: 3px; }
+  .site-header { height: auto; min-height: 76px; padding: 13px 5%; flex-wrap: wrap; }
+  .brand-mark { width: 38px; height: 38px; }
+  .brand-name { font-size: 19px; }
+  .header-cta { margin-left: auto; }
+  .main-nav { order: 3; width: 100%; padding: 10px 0 2px; overflow-x: auto; justify-content: flex-start; gap: 23px; }
+  .main-nav a { flex-shrink: 0; font-size: 10px; }
+  .hero { min-height: 620px; height: 78vh; max-height: 760px; }
+  .hero-shade { background: linear-gradient(90deg, rgba(12,34,27,.88), rgba(17,43,34,.48)), linear-gradient(0deg, rgba(10,30,24,.3), transparent); }
+  .hero-content { width: 88%; margin-left: 6%; padding: 50px 0; }
+  .hero h1 { font-size: clamp(48px, 13vw, 66px); }
+  .hero-content > p { max-width: 360px; font-size: 12px; }
+  .hero-actions { align-items: flex-start; flex-direction: column; gap: 19px; }
+  .hero-location { max-width: 290px; margin-top: 30px; font-size: 9px; line-height: 1.6; }
+  .hero-stamp { right: 6%; bottom: 5%; width: 86px; height: 86px; opacity: .8; }
+  .hero-stamp svg { width: 18px; }
+  .hero-stamp span { font-size: 5px; }
+  .intro-strip { padding: 22px 6%; display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+  .intro-strip > div { font-size: 10px; }
+  .intro-strip > div:last-child { grid-column: 1 / -1; }
+  .section, .gallery-section { padding: 75px 6%; }
+  .section-heading { margin-bottom: 35px; }
+  .section-heading h2, .gallery-heading h2, .faq-intro h2 { font-size: 43px; }
+  .section-heading > p { font-size: 12px; }
+  .services-grid { grid-template-columns: 1fr; gap: 13px; }
+  .service-card { min-height: 0; padding: 25px; }
+  .service-card h3 { margin-top: 20px; }
+  .service-card p { min-height: 0; }
+  .pickup-section { grid-template-columns: 1fr; }
+  .pickup-photo { min-height: 310px; }
+  .pickup-content { padding: 60px 7%; }
+  .pickup-content h2, .contact-intro h2 { font-size: 48px; }
+  .experience-section { grid-template-columns: 1fr; gap: 35px; }
+  .experience-image { min-height: 370px; margin-right: 15px; }
+  .experience-note { right: -15px; bottom: 18px; min-width: 190px; padding: 18px; }
+  .process-section { padding: 75px 7%; }
+  .steps-grid { grid-template-columns: 1fr; gap: 28px; }
+  .step-line { margin: 9px 0 17px; }
+  .step-card p { max-width: 100%; }
+  .gallery-heading { display: block; }
+  .gallery-heading > p { margin: 20px 0 0; }
+  .gallery-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .gallery-item { min-height: 190px; }
+  .gallery-one { grid-column: 1 / -1; min-height: 240px; }
+  .faq-section { grid-template-columns: 1fr; gap: 35px; padding: 75px 7%; }
+  .contact-section { grid-template-columns: 1fr; gap: 40px; padding: 75px 6%; }
+  .contact-form { padding: 25px 19px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-full { grid-column: auto; }
+  .footer-bottom { flex-direction: column; }
+  .floating-whatsapp { right: 12px; bottom: 12px; padding: 12px; }
+  .floating-whatsapp span { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+
+######## ARQUIVO: src/components/sections/contact-form.tsx ########
+"use client";
+
+import { useState } from "react";
+import { ArrowRight, CheckCircle2, Send } from "lucide-react";
+
+const WHATSAPP = "5551997535789";
+
+export default function ContactForm() {
+  const [status, setStatus] = useState("");
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const form = new FormData(event.currentTarget);
+    const nome = String(form.get("nome") || "").trim();
+    const telefone = String(form.get("telefone") || "").trim();
+    const pet = String(form.get("pet") || "").trim();
+    const especie = String(form.get("especie") || "");
+    const servico = String(form.get("servico") || "");
+    const data = String(form.get("data") || "");
+    const endereco = String(form.get("endereco") || "").trim();
+    const observacoes = String(form.get("observacoes") || "").trim();
+
+    if (!nome || !telefone || !pet || !servico) {
+      setStatus("Preencha os campos obrigatórios para continuar.");
+      return;
+    }
+
+    const mensagem = [
+      "Olá! Vim pelo site da PETBABY e gostaria de solicitar um atendimento.",
+      "",
+      `Responsável: ${nome}`,
+      `Telefone: ${telefone}`,
+      `Nome do pet: ${pet}`,
+      `Espécie: ${especie || "Não informado"}`,
+      `Serviço desejado: ${servico}`,
+      `Data de preferência: ${data || "A combinar"}`,
+      `Endereço para busca: ${endereco || "A combinar"}`,
+      `Observações: ${observacoes || "Nenhuma"}`,
+      "",
+      "Gostaria de confirmar disponibilidade e detalhes do atendimento.",
+    ].join("\n");
+
+    setStatus("Abrindo o WhatsApp para enviar sua solicitação...");
+
+    window.open(
+      `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  }
+
+  return (
+    <form className="contact-form" onSubmit={handleSubmit}>
+      <div className="form-heading">
+        <span className="eyebrow">VAMOS CONVERSAR?</span>
+        <h3>Solicite um atendimento</h3>
+        <p>Conte um pouquinho sobre seu pet. Vamos conversar pelo WhatsApp.</p>
+      </div>
+
+      <div className="form-grid">
+        <label>
+          Seu nome *
+          <input name="nome" placeholder="Nome do responsável" required />
+        </label>
+
+        <label>
+          Seu WhatsApp *
+          <input name="telefone" type="tel" placeholder="(51) 99999-9999" required />
+        </label>
+
+        <label>
+          Nome do pet *
+          <input name="pet" placeholder="Como ele se chama?" required />
+        </label>
+
+        <label>
+          Espécie
+          <select name="especie" defaultValue="">
+            <option value="">Selecione</option>
+            <option value="Cachorro">Cachorro</option>
+            <option value="Gato">Gato</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </label>
+
+        <label className="form-full">
+          Qual serviço você procura? *
+          <select name="servico" defaultValue="" required>
+            <option value="" disabled>Selecione um serviço</option>
+            <option value="Banho">Banho</option>
+            <option value="Tosa">Tosa</option>
+            <option value="Banho e tosa">Banho e tosa</option>
+            <option value="Higiene e cuidados">Higiene e cuidados</option>
+            <option value="Quero orientação">Quero orientação</option>
+          </select>
+        </label>
+
+        <label>
+          Data de preferência
+          <input name="data" type="date" />
+        </label>
+
+        <label>
+          Endereço para busca
+          <input name="endereco" placeholder="Rua, bairro e número" />
+        </label>
+
+        <label className="form-full">
+          Informações adicionais
+          <textarea
+            name="observacoes"
+            rows={3}
+            placeholder="Conte sobre o porte do pet, cuidados especiais ou outras informações..."
+          />
+        </label>
+      </div>
+
+      {status && (
+        <p className="form-status" role="status">
+          <CheckCircle2 size={17} /> {status}
+        </p>
+      )}
+
+      <button className="button button-primary form-submit" type="submit">
+        Enviar solicitação pelo WhatsApp <Send size={17} />
+      </button>
+      <small className="form-privacy">
+        Sua solicitação será encaminhada diretamente para o WhatsApp da PETBABY.
+      </small>
+    </form>
+  );
+}
+
+
+######## VIDEOS EXISTENTES ########
+Nenhum video encontrado.
+
+######## IMAGENS EXISTENTES ########
+
+######## ESTRUTURA DE COMPONENTES ########
+C:\PETBABY\src\components\sections\contact-form.tsx
+
+######## STATUS GIT ########
+ M package-lock.json
+ M package.json
+ M src/app/globals.css
+ M src/app/layout.tsx
+ M src/app/page.tsx
+ M tsconfig.json
+?? PROJECT_LOG.md
+?? backups/
+?? src/components/
